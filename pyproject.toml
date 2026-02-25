@@ -1,0 +1,14 @@
+[project]
+name = "google-slides-hitl-mcp"
+version = "0.3.0"
+description = "MCP Server for Google Slides HITL workflow"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp[cli]",
+    "google-api-python-client>=2.100.0",
+    "google-auth-httplib2>=0.2.0",
+    "google-auth-oauthlib>=1.2.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]

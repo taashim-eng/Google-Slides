@@ -1,0 +1,7 @@
+{
+    "auth_mode": "user",
+    "client_secrets_path": "secrets/client_secret.json",
+    "token_path": "secrets/token.pickle",
+    "default_share_mode": "anyone_reader",
+    "gcp_project": "sora-at-home"
+}
