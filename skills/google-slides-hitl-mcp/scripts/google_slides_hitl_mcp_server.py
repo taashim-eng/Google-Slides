@@ -552,6 +552,221 @@ def preview_deck(project_id: str) -> dict[str, Any]:
 
 
 @mcp.tool()
+def insert_image(
+    presentation_id: str,
+    slide_id: str,
+    image_url: str,
+    x: float = 0,
+    y: float = 0,
+    width: float = 5,
+    height: float = 3,
+) -> dict[str, Any]:
+    """Insert an image onto a slide from a public URL.
+
+    Args:
+        presentation_id: The Google Slides presentation ID.
+        slide_id: The page/slide object ID to add the image to.
+        image_url: A publicly accessible image URL.
+        x, y: Position in inches from top-left corner.
+        width, height: Size in inches.
+    """
+    client = _get_slides_client()
+    obj_id = client.insert_image(presentation_id, slide_id, image_url, x, y, width, height)
+    return {"status": "ok", "object_id": obj_id}
+
+
+@mcp.tool()
+def set_background_image(
+    presentation_id: str, slide_id: str, image_url: str
+) -> dict[str, Any]:
+    """Set a slide's background to a stretched image.
+
+    Args:
+        presentation_id: The Google Slides presentation ID.
+        slide_id: The page/slide object ID.
+        image_url: A publicly accessible image URL.
+    """
+    client = _get_slides_client()
+    client.set_background_image(presentation_id, slide_id, image_url)
+    return {"status": "ok"}
+
+
+@mcp.tool()
+def set_slide_background_color(
+    presentation_id: str,
+    slide_id: str,
+    red: float = 0,
+    green: float = 0,
+    blue: float = 0,
+) -> dict[str, Any]:
+    """Set a slide's background to a solid color.
+
+    Args:
+        presentation_id: The Google Slides presentation ID.
+        slide_id: The page/slide object ID.
+        red, green, blue: RGB color values (0.0 to 1.0).
+    """
+    client = _get_slides_client()
+    color = {"red": red, "green": green, "blue": blue}
+    client.set_background_color(presentation_id, slide_id, color)
+    return {"status": "ok"}
+
+
+@mcp.tool()
+def create_shape(
+    presentation_id: str,
+    slide_id: str,
+    shape_type: str = "RECTANGLE",
+    x: float = 1,
+    y: float = 1,
+    width: float = 3,
+    height: float = 1.5,
+    text: str = "",
+    fill_red: float = -1,
+    fill_green: float = -1,
+    fill_blue: float = -1,
+    text_red: float = 0,
+    text_green: float = 0,
+    text_blue: float = 0,
+    font_size: float = 14,
+    bold: bool = False,
+) -> dict[str, Any]:
+    """Create a shape on a slide, optionally with text and fill color.
+
+    Shape types: RECTANGLE, ROUND_RECTANGLE, ELLIPSE, DIAMOND, HEXAGON,
+    CHEVRON, ARROW_EAST, ARROW_WEST, ARROW_NORTH, ARROW_SOUTH, STAR_5,
+    CLOUD, HEART, TRAPEZOID, PARALLELOGRAM, PENTAGON, etc.
+
+    Args:
+        presentation_id: The Google Slides presentation ID.
+        slide_id: The page/slide object ID.
+        shape_type: Google Slides shape type.
+        x, y: Position in inches.
+        width, height: Size in inches.
+        text: Optional text inside the shape.
+        fill_red, fill_green, fill_blue: Fill color RGB (0-1). Pass -1 for no fill.
+        text_red, text_green, text_blue: Text color RGB (0-1).
+        font_size: Font size in pt.
+        bold: Whether text is bold.
+    """
+    client = _get_slides_client()
+    fill_color = None
+    if fill_red >= 0 and fill_green >= 0 and fill_blue >= 0:
+        fill_color = {"red": fill_red, "green": fill_green, "blue": fill_blue}
+    text_color = {"red": text_red, "green": text_green, "blue": text_blue}
+    obj_id = client.create_shape(
+        presentation_id, slide_id, shape_type, x, y, width, height,
+        text, fill_color, text_color, font_size, bold,
+    )
+    return {"status": "ok", "object_id": obj_id}
+
+
+@mcp.tool()
+def create_connector(
+    presentation_id: str,
+    slide_id: str,
+    start_id: str,
+    end_id: str,
+    connector_type: str = "STRAIGHT",
+    line_red: float = 0.3,
+    line_green: float = 0.3,
+    line_blue: float = 0.3,
+    weight: float = 1.5,
+    dash_style: str = "SOLID",
+    start_arrow: str = "NONE",
+    end_arrow: str = "OPEN_ARROW",
+) -> dict[str, Any]:
+    """Create a connector (line/arrow) between two shapes.
+
+    Args:
+        presentation_id: The Google Slides presentation ID.
+        slide_id: The page/slide object ID.
+        start_id: Object ID of the starting shape.
+        end_id: Object ID of the ending shape.
+        connector_type: STRAIGHT, BENT, or CURVED.
+        line_red, line_green, line_blue: Line color RGB (0-1).
+        weight: Line weight in pt.
+        dash_style: SOLID, DASH, DOT, DASH_DOT, LONG_DASH.
+        start_arrow: NONE, OPEN_ARROW, STEALTH_ARROW, DIAMOND, OVAL.
+        end_arrow: Arrow style at end.
+    """
+    client = _get_slides_client()
+    line_color = {"red": line_red, "green": line_green, "blue": line_blue}
+    obj_id = client.create_connector(
+        presentation_id, slide_id, start_id, end_id, connector_type,
+        line_color, weight, dash_style, start_arrow, end_arrow,
+    )
+    return {"status": "ok", "object_id": obj_id}
+
+
+@mcp.tool()
+def create_line(
+    presentation_id: str,
+    slide_id: str,
+    x1: float = 1,
+    y1: float = 1,
+    x2: float = 5,
+    y2: float = 1,
+    line_red: float = 0.3,
+    line_green: float = 0.3,
+    line_blue: float = 0.3,
+    weight: float = 1.5,
+    dash_style: str = "SOLID",
+    start_arrow: str = "NONE",
+    end_arrow: str = "NONE",
+) -> dict[str, Any]:
+    """Create a standalone line (not connected to shapes).
+
+    Args:
+        presentation_id: The Google Slides presentation ID.
+        slide_id: The page/slide object ID.
+        x1, y1: Start position in inches.
+        x2, y2: End position in inches.
+        line_red, line_green, line_blue: Line color RGB (0-1).
+        weight: Line weight in pt.
+        dash_style: SOLID, DASH, DOT, DASH_DOT, LONG_DASH.
+        start_arrow, end_arrow: Arrow styles.
+    """
+    client = _get_slides_client()
+    line_color = {"red": line_red, "green": line_green, "blue": line_blue}
+    obj_id = client.create_line(
+        presentation_id, slide_id, x1, y1, x2, y2,
+        line_color, weight, dash_style, start_arrow, end_arrow,
+    )
+    return {"status": "ok", "object_id": obj_id}
+
+
+@mcp.tool()
+def group_elements(
+    presentation_id: str, slide_id: str, element_ids: list[str]
+) -> dict[str, Any]:
+    """Group multiple elements on a slide into a single group.
+
+    Args:
+        presentation_id: The Google Slides presentation ID.
+        slide_id: The page/slide object ID.
+        element_ids: List of object IDs to group together.
+    """
+    client = _get_slides_client()
+    group_id = client.group_elements(presentation_id, slide_id, element_ids)
+    return {"status": "ok", "group_id": group_id}
+
+
+@mcp.tool()
+def get_slide_ids(presentation_id: str) -> dict[str, Any]:
+    """Get all slide IDs and titles from a presentation.
+
+    Useful for finding slide object IDs needed by other tools.
+
+    Args:
+        presentation_id: The Google Slides presentation ID.
+    """
+    client = _get_slides_client()
+    slides = client.get_slide_ids(presentation_id)
+    return {"slides": slides}
+
+
+@mcp.tool()
 def list_projects() -> dict[str, Any]:
     """List all active projects with their status."""
     return {
@@ -606,6 +821,14 @@ TOOLS = {
     "preview_deck": lambda **kw: preview_deck(**kw),
     "list_projects": lambda **kw: list_projects(**kw),
     "get_project_status": lambda **kw: get_project_status(**kw),
+    "insert_image": lambda **kw: insert_image(**kw),
+    "set_background_image": lambda **kw: set_background_image(**kw),
+    "set_slide_background_color": lambda **kw: set_slide_background_color(**kw),
+    "create_shape": lambda **kw: create_shape(**kw),
+    "create_connector": lambda **kw: create_connector(**kw),
+    "create_line": lambda **kw: create_line(**kw),
+    "group_elements": lambda **kw: group_elements(**kw),
+    "get_slide_ids": lambda **kw: get_slide_ids(**kw),
 }
 
 

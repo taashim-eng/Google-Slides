@@ -160,6 +160,205 @@ class TestApiRetry(unittest.TestCase):
         self.assertEqual(call_count, 1)
 
 
+class TestInsertImage(unittest.TestCase):
+    def setUp(self) -> None:
+        self.mock_creds = MagicMock()
+        with patch("slides_api.build") as mock_build:
+            self.mock_slides = MagicMock()
+            self.mock_drive = MagicMock()
+            mock_build.side_effect = lambda api, version, credentials: (
+                self.mock_slides if api == "slides" else self.mock_drive
+            )
+            self.client = SlidesClient(self.mock_creds)
+
+    def test_insert_image_returns_object_id(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        obj_id = self.client.insert_image("pres-1", "slide-1", "https://example.com/img.png")
+        self.assertTrue(obj_id.startswith("img_"))
+
+    def test_insert_image_sends_create_image_request(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        self.client.insert_image("pres-1", "slide-1", "https://example.com/img.png", 1, 2, 4, 3)
+        # Verify batchUpdate was called
+        self.mock_slides.presentations().batchUpdate.assert_called()
+
+    def test_insert_image_custom_position(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        obj_id = self.client.insert_image(
+            "pres-1", "slide-1", "https://example.com/img.png",
+            x=2, y=3, width=6, height=4,
+        )
+        self.assertIsNotNone(obj_id)
+
+
+class TestSetBackgroundImage(unittest.TestCase):
+    def setUp(self) -> None:
+        self.mock_creds = MagicMock()
+        with patch("slides_api.build") as mock_build:
+            self.mock_slides = MagicMock()
+            self.mock_drive = MagicMock()
+            mock_build.side_effect = lambda api, version, credentials: (
+                self.mock_slides if api == "slides" else self.mock_drive
+            )
+            self.client = SlidesClient(self.mock_creds)
+
+    def test_set_background_image(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        self.client.set_background_image("pres-1", "slide-1", "https://example.com/bg.png")
+        self.mock_slides.presentations().batchUpdate.assert_called()
+
+    def test_set_background_color(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        self.client.set_background_color("pres-1", "slide-1", {"red": 0.1, "green": 0.2, "blue": 0.3})
+        self.mock_slides.presentations().batchUpdate.assert_called()
+
+
+class TestCreateShape(unittest.TestCase):
+    def setUp(self) -> None:
+        self.mock_creds = MagicMock()
+        with patch("slides_api.build") as mock_build:
+            self.mock_slides = MagicMock()
+            self.mock_drive = MagicMock()
+            mock_build.side_effect = lambda api, version, credentials: (
+                self.mock_slides if api == "slides" else self.mock_drive
+            )
+            self.client = SlidesClient(self.mock_creds)
+
+    def test_create_shape_returns_id(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        obj_id = self.client.create_shape("pres-1", "slide-1")
+        self.assertTrue(obj_id.startswith("shape_"))
+
+    def test_create_shape_with_text_and_fill(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        obj_id = self.client.create_shape(
+            "pres-1", "slide-1",
+            shape_type="ROUND_RECTANGLE",
+            text="Hello World",
+            fill_color={"red": 0.2, "green": 0.5, "blue": 0.8},
+            bold=True,
+        )
+        self.assertTrue(obj_id.startswith("shape_"))
+
+    def test_create_shape_no_fill_no_text(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        obj_id = self.client.create_shape("pres-1", "slide-1", shape_type="ELLIPSE")
+        self.assertIsNotNone(obj_id)
+
+
+class TestCreateConnector(unittest.TestCase):
+    def setUp(self) -> None:
+        self.mock_creds = MagicMock()
+        with patch("slides_api.build") as mock_build:
+            self.mock_slides = MagicMock()
+            self.mock_drive = MagicMock()
+            mock_build.side_effect = lambda api, version, credentials: (
+                self.mock_slides if api == "slides" else self.mock_drive
+            )
+            self.client = SlidesClient(self.mock_creds)
+
+    def test_create_connector_returns_id(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        obj_id = self.client.create_connector("pres-1", "slide-1", "shape_a", "shape_b")
+        self.assertTrue(obj_id.startswith("conn_"))
+
+    def test_create_connector_with_custom_style(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        obj_id = self.client.create_connector(
+            "pres-1", "slide-1", "shape_a", "shape_b",
+            connector_type="CURVED",
+            line_color={"red": 1.0, "green": 0.0, "blue": 0.0},
+            weight=3.0,
+            dash_style="DASH",
+            end_arrow="STEALTH_ARROW",
+        )
+        self.assertTrue(obj_id.startswith("conn_"))
+
+
+class TestCreateLine(unittest.TestCase):
+    def setUp(self) -> None:
+        self.mock_creds = MagicMock()
+        with patch("slides_api.build") as mock_build:
+            self.mock_slides = MagicMock()
+            self.mock_drive = MagicMock()
+            mock_build.side_effect = lambda api, version, credentials: (
+                self.mock_slides if api == "slides" else self.mock_drive
+            )
+            self.client = SlidesClient(self.mock_creds)
+
+    def test_create_line_returns_id(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        obj_id = self.client.create_line("pres-1", "slide-1", 1, 1, 5, 3)
+        self.assertTrue(obj_id.startswith("line_"))
+
+    def test_create_line_with_arrow(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        obj_id = self.client.create_line(
+            "pres-1", "slide-1", 1, 1, 5, 1,
+            end_arrow="OPEN_ARROW", weight=2.0,
+        )
+        self.assertTrue(obj_id.startswith("line_"))
+
+
+class TestGroupElements(unittest.TestCase):
+    def setUp(self) -> None:
+        self.mock_creds = MagicMock()
+        with patch("slides_api.build") as mock_build:
+            self.mock_slides = MagicMock()
+            self.mock_drive = MagicMock()
+            mock_build.side_effect = lambda api, version, credentials: (
+                self.mock_slides if api == "slides" else self.mock_drive
+            )
+            self.client = SlidesClient(self.mock_creds)
+
+    def test_group_elements_returns_id(self) -> None:
+        self.mock_slides.presentations().batchUpdate().execute.return_value = {}
+        group_id = self.client.group_elements("pres-1", "slide-1", ["shape_a", "shape_b"])
+        self.assertTrue(group_id.startswith("grp_"))
+
+
+class TestGetSlideIds(unittest.TestCase):
+    def setUp(self) -> None:
+        self.mock_creds = MagicMock()
+        with patch("slides_api.build") as mock_build:
+            self.mock_slides = MagicMock()
+            self.mock_drive = MagicMock()
+            mock_build.side_effect = lambda api, version, credentials: (
+                self.mock_slides if api == "slides" else self.mock_drive
+            )
+            self.client = SlidesClient(self.mock_creds)
+
+    def test_get_slide_ids(self) -> None:
+        self.mock_slides.presentations().get().execute.return_value = {
+            "slides": [
+                {
+                    "objectId": "slide-1",
+                    "pageElements": [{
+                        "objectId": "title-1",
+                        "shape": {
+                            "placeholder": {"type": "TITLE"},
+                            "text": {
+                                "textElements": [
+                                    {"textRun": {"content": "Slide One"}}
+                                ]
+                            },
+                        },
+                    }],
+                },
+                {
+                    "objectId": "slide-2",
+                    "pageElements": [],
+                },
+            ]
+        }
+        result = self.client.get_slide_ids("pres-1")
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0]["slide_id"], "slide-1")
+        self.assertEqual(result[0]["title"], "Slide One")
+        self.assertEqual(result[1]["slide_id"], "slide-2")
+        self.assertEqual(result[1]["title"], "")
+
+
 class TestFinalizeWithGoogleSlides(unittest.TestCase):
     """Test finalize_deck with create_google_slides flag (mocked API)."""
 
